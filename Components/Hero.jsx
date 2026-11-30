@@ -14,15 +14,20 @@ function HeroSlideshow() {
   const [slide, setSlide] = useState(0)
 
   useEffect(() => {
-    for (const source of backgrounds.slice(1)) {
-      const image = new Image()
-      image.src = source
-    }
-    const timer = window.setInterval(() => setSlide((current) => (current + 1) % backgrounds.length), 1500)
-    return () => window.clearInterval(timer)
-  }, [])
+    const timer = window.setTimeout(() => setSlide((slide + 1) % backgrounds.length), 1500)
+    return () => window.clearTimeout(timer)
+  }, [slide])
 
-  return <img className="hero-slide" src={backgrounds[slide]} alt="" />
+  return <>
+    {backgrounds.map((source, index) => (
+      <img key={source} className="hero-slide" data-current={index === slide} src={source} alt="" />
+    ))}
+    <div className="hero-pagination" role="group" aria-label="Hero slideshow" data-hero-pagination>
+      {backgrounds.map((source, index) => (
+        <button key={source} type="button" aria-label={`Show photo ${index + 1}`} aria-current={index === slide ? 'true' : undefined} onClick={() => setSlide(index)} />
+      ))}
+    </div>
+  </>
 }
 
 export default function Hero() {
@@ -65,6 +70,7 @@ export default function Hero() {
     const video = videoRef.current
     function retryFromCTA(event) {
       if (!(event.target instanceof Element) || !event.target.closest('a[href], button')) return
+      if (event.target.closest('[data-hero-pagination]')) return
       if (video?.paused && !video.error) video.play().catch(() => {})
     }
     document.addEventListener('click', retryFromCTA, true)

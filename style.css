@@ -40,6 +40,12 @@ p { max-width: 56ch; }
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(21rem, 34vw, 27rem); overflow: hidden; background: var(--panel) url('./assets/images/hero-background1.webp') center 45% / cover no-repeat; }
 .hero video, .hero-slide, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero video, .hero-slide { z-index: 0; object-fit: cover; object-position: center 45%; pointer-events: none; }
+.hero-slide { opacity: 0; transition: opacity .45s ease-in-out; }
+.hero-slide[data-current="true"] { opacity: 1; }
+.hero-pagination { position: absolute; z-index: 3; bottom: .4rem; left: 50%; transform: translateX(-50%); display: flex; padding: .15rem; border-radius: 2rem; background: #071e20bd; }
+.hero-pagination button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
+.hero-pagination button::before { content: ''; width: .55rem; height: .55rem; border: 1px solid var(--cream); border-radius: 50%; }
+.hero-pagination button[aria-current="true"]::before { background: var(--yellow); border-color: var(--yellow); }
 .hero::after { content: ''; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #041617ec, #041617a3 55%, #04161744); }
 .hero-copy { display: grid; justify-items: start; gap: .9rem; padding-block: 1.5rem 2rem; }
 .slogan { font-weight: 700; line-height: 1.04; }
