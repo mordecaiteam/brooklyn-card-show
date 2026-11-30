@@ -1,12 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logos/brooklyn-card-show-logo.webp'
-import poster from '../assets/images/hero-poster.webp'
+import background1 from '../assets/images/hero-background1.webp'
+import background2 from '../assets/images/hero-background2.webp'
+import background3 from '../assets/images/hero-background3.webp'
+import background4 from '../assets/images/hero-background4.webp'
 import heroVideo from '../assets/videos/hero.webm'
 import mobileHeroVideo from '../assets/videos/hero-mobile.webm'
 import { directions } from './siteLinks'
 
+const backgrounds = [background1, background2, background3, background4]
+
+function HeroSlideshow() {
+  const [slide, setSlide] = useState(0)
+
+  useEffect(() => {
+    for (const source of backgrounds.slice(1)) {
+      const image = new Image()
+      image.src = source
+    }
+    const timer = window.setInterval(() => setSlide((current) => (current + 1) % backgrounds.length), 1500)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return <img className="hero-slide" src={backgrounds[slide]} alt="" />
+}
+
 export default function Hero() {
   const videoRef = useRef(null)
+  const [showSlideshow, setShowSlideshow] = useState(false)
   const [videoSource] = useState(() => window.matchMedia('(max-width: 760px)').matches ? mobileHeroVideo : heroVideo)
   const [enabled, setEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
@@ -21,17 +42,38 @@ export default function Hero() {
     const video = videoRef.current
     if (!video) return
 
-    // Request muted playback on mount so startup does not depend on a scroll.
     video.muted = true
+    let active = true
     video.play().catch(() => {
-      // The poster remains visible if the browser blocks autoplay.
+      if (active && video.paused) setShowSlideshow(true)
     })
+    const timeout = window.setTimeout(() => {
+      if (video.paused || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setShowSlideshow(true)
+    }, 4000)
+    const cancelTimeout = () => window.clearTimeout(timeout)
+    video.addEventListener('playing', cancelTimeout, { once: true })
+
+    return () => {
+      active = false
+      cancelTimeout()
+      video.removeEventListener('playing', cancelTimeout)
+    }
   }, [enabled])
 
+  useEffect(() => {
+    if (!enabled || !showSlideshow) return
+    const video = videoRef.current
+    function retryFromCTA(event) {
+      if (!(event.target instanceof Element) || !event.target.closest('a[href], button')) return
+      if (video?.paused && !video.error) video.play().catch(() => {})
+    }
+    document.addEventListener('click', retryFromCTA, true)
+    return () => document.removeEventListener('click', retryFromCTA, true)
+  }, [enabled, showSlideshow])
+
   return <section id="home" className="hero" aria-labelledby="title">
-    {enabled && <video ref={videoRef} autoPlay muted loop playsInline preload="metadata" poster={poster} aria-hidden="true">
-      <source src={videoSource} type="video/webm" />
-    </video>}
+    {enabled && <video ref={videoRef} src={videoSource} autoPlay muted loop playsInline preload="metadata" poster={background1} aria-hidden="true" onPlaying={() => setShowSlideshow(false)} onError={() => setShowSlideshow(true)} />}
+    {enabled && showSlideshow && <HeroSlideshow />}
     <div className="wrap hero-layout">
       <div className="hero-copy">
         <h1 id="title">Brooklyn brings<br />the heat</h1>
