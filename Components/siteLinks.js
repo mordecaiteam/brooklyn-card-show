@@ -1,0 +1,5 @@
+export const instagram = 'https://www.instagram.com/thebrooklyncardshow/'
+export const tiktok = 'https://www.tiktok.com/@bigslabdaddy'
+export const directions = 'https://maps.app.goo.gl/n8G94c9NJ6TUJ2NH7'
+export const vendorRegistration = 'https://docs.google.com/forms/d/e/1FAIpQLSc3e8WPuVGA7bTMUaiOdnnrhD5gxaeswppKGKcFxye3c2Ottw/viewform'
+export const phone = '+17187090007'
