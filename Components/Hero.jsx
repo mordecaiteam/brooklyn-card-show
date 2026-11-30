@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logos/brooklyn-card-show-logo.webp'
 import poster from '../assets/images/hero-poster.webp'
 import heroVideo from '../assets/videos/hero.webm'
 import { directions } from './siteLinks'
 
 export default function Hero() {
+  const videoRef = useRef(null)
   const [enabled, setEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -14,8 +15,19 @@ export default function Hero() {
     return () => motion.removeEventListener('change', sync)
   }, [])
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    // Request muted playback on mount so startup does not depend on a scroll.
+    video.muted = true
+    video.play().catch(() => {
+      // The poster remains visible if the browser blocks autoplay.
+    })
+  }, [enabled])
+
   return <section id="home" className="hero" aria-labelledby="title">
-    {enabled && <video autoPlay muted loop playsInline preload="metadata" poster={poster} aria-hidden="true">
+    {enabled && <video ref={videoRef} autoPlay muted loop playsInline preload="metadata" poster={poster} aria-hidden="true">
       <source src={heroVideo} type="video/webm" />
     </video>}
     <div className="wrap hero-layout">
