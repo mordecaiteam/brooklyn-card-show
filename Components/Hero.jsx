@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logos/brooklyn-card-show-logo.webp'
 import poster from '../assets/images/hero-poster.webp'
 import heroVideo from '../assets/videos/hero.webm'
+import mobileHeroVideo from '../assets/videos/hero-mobile.webm'
 import { directions } from './siteLinks'
 
 export default function Hero() {
   const videoRef = useRef(null)
+  const [videoSource] = useState(() => window.matchMedia('(max-width: 760px)').matches ? mobileHeroVideo : heroVideo)
   const [enabled, setEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -28,7 +30,7 @@ export default function Hero() {
 
   return <section id="home" className="hero" aria-labelledby="title">
     {enabled && <video ref={videoRef} autoPlay muted loop playsInline preload="metadata" poster={poster} aria-hidden="true">
-      <source src={heroVideo} type="video/webm" />
+      <source src={videoSource} type="video/webm" />
     </video>}
     <div className="wrap hero-layout">
       <div className="hero-copy">
